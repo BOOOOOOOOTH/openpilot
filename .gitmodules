@@ -3,8 +3,8 @@
   url = ../../commaai/panda.git
 [submodule "opendbc"]
   path = opendbc_repo
-  url = ../openpilot.git
-  branch = opendbc-chrysler-steer-hysteresis
+  url = ../../BOOOOOOOOTH/opendbc.git
+  branch = chrysler-steer-hysteresis
 [submodule "msgq"]
   path = msgq_repo
   url = ../../commaai/msgq.git
