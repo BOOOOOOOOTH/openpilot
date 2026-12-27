@@ -4,6 +4,7 @@ from opendbc.car import DT_CTRL, structs
 from opendbc.car.car_helpers import interfaces
 from opendbc.car.interfaces import MAX_CTRL_SPEED
 from opendbc.car.toyota.values import ToyotaFlags
+from opendbc.car.chrysler.values import CAR, HIGHER_MIN_STEER_SPEED_DISENGAGE, HIGHER_MIN_STEER_SPEED_ENGAGE
 
 from openpilot.selfdrive.selfdrived.events import Events
 
@@ -18,7 +19,7 @@ class CarEvents:
     self.CP = CP
 
     self.steering_unpressed = 0
-    self.low_speed_alert = False
+    self.low_speed_alert = CP.carFingerprint == CAR.JEEP_GRAND_CHEROKEE_2019
     self.no_steer_warning = False
     self.silent_steer_warning = True
 
@@ -30,7 +31,13 @@ class CarEvents:
 
     if self.CP.brand == 'chrysler':
       # Low speed steer alert hysteresis logic
-      if self.CP.minSteerSpeed > 0. and CS.vEgo < (self.CP.minSteerSpeed + 0.5):
+      if self.CP.carFingerprint == CAR.JEEP_GRAND_CHEROKEE_2019:
+        # Keep the alert until LKAS can engage, then hold it off until disengage speed.
+        if CS.vEgo < HIGHER_MIN_STEER_SPEED_DISENGAGE:
+          self.low_speed_alert = True
+        elif CS.vEgo > HIGHER_MIN_STEER_SPEED_ENGAGE:
+          self.low_speed_alert = False
+      elif self.CP.minSteerSpeed > 0. and CS.vEgo < (self.CP.minSteerSpeed + 0.5):
         self.low_speed_alert = True
       elif CS.vEgo > (self.CP.minSteerSpeed + 1.):
         self.low_speed_alert = False
